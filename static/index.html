@@ -3,699 +3,846 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🎧 Noise Budget</title>
+    <title>Noise Budget — Hearing Safety Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
-        * {
+        *, *::before, *::after {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
 
+        :root {
+            --bg:        #080a0c;
+            --surface:   #0f1215;
+            --surface-2: #161b22;
+            --border:    rgba(255,255,255,0.07);
+            --text:      #e8ecf0;
+            --text-2:    #7a8390;
+            --text-3:    #4a5260;
+            --green:     #00f07a;
+            --green-dim: rgba(0,240,122,0.10);
+            --green-glow:rgba(0,240,122,0.22);
+            --amber:     #f5a623;
+            --amber-dim: rgba(245,166,35,0.10);
+            --red:       #f54040;
+            --red-dim:   rgba(245,64,64,0.10);
+            --r:         10px;
+            --r-sm:      6px;
+        }
+
+        html { background: var(--bg); }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background-color: #0d1117;
-            color: #e6edf3;
-            line-height: 1.6;
+            font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            min-height: 100dvh;
+        }
+
+        /* ── NAV ── */
+        .top-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .wordmark {
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: var(--text);
+        }
+        .wordmark span { color: var(--green); }
+
+        .nav-tag {
+            font-family: 'Geist Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text-3);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        /* ── LAYOUT ── */
+        main {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 0 24px 80px;
+        }
+
+        /* ── HERO ── */
+        .hero {
+            padding: 52px 0 36px;
+        }
+
+        .hero-eyebrow {
+            font-family: 'Geist Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--green);
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        .hero-title {
+            font-size: clamp(1.9rem, 5.5vw, 2.8rem);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            color: var(--text);
+            margin-bottom: 12px;
+            text-wrap: balance;
+        }
+
+        .hero-sub {
+            font-size: 0.975rem;
+            color: var(--text-2);
+            line-height: 1.65;
+            max-width: 50ch;
+        }
+
+        /* ── CARD ── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            padding: 28px;
+            margin-bottom: 12px;
+        }
+
+        .card-label {
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: var(--text-3);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 24px;
+        }
+
+        /* ── FORM ── */
+        .form-row { margin-bottom: 22px; }
+        .form-row:last-of-type { margin-bottom: 0; }
+
+        label {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text);
+            margin-bottom: 8px;
+            gap: 8px;
+        }
+
+        .lv {
+            font-family: 'Geist Mono', monospace;
+            font-size: 0.78rem;
+            color: var(--green);
+            font-weight: 400;
+            white-space: nowrap;
+        }
+
+        select, input[type="number"] {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--r-sm);
+            color: var(--text);
+            font-size: 0.9rem;
+            font-family: inherit;
+            transition: border-color 0.15s, box-shadow 0.15s;
+            -webkit-appearance: none;
+        }
+
+        select {
+            background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l5 6 5-6' stroke='%234a5260' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 36px;
+            cursor: pointer;
+        }
+
+        select:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px var(--green-dim);
+        }
+
+        input[type="number"] {
+            font-family: 'Geist Mono', monospace;
+            -moz-appearance: textfield;
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button { opacity: 0.3; }
+
+        /* ── SLIDER ── */
+        input[type="range"] {
+            width: 100%;
+            height: 4px;
+            border-radius: 2px;
+            background: var(--surface-2);
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--green);
+            cursor: pointer;
+            border: 2px solid var(--bg);
+            box-shadow: 0 0 0 1px var(--green), 0 2px 8px var(--green-glow);
+            transition: box-shadow 0.15s;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--green);
+            cursor: pointer;
+            border: 2px solid var(--bg);
+            box-shadow: 0 0 0 1px var(--green);
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            box-shadow: 0 0 0 1px var(--green), 0 2px 14px var(--green-glow);
+        }
+
+        .slider-footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 7px;
+        }
+        .sh {
+            font-size: 0.68rem;
+            color: var(--text-3);
+        }
+
+        /* ── HIDDEN CUSTOM ANC ── */
+        #customAncSection {
+            display: none;
+            padding-top: 4px;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        /* ── BUTTON ── */
+        .btn-calc {
+            width: 100%;
+            padding: 13px 20px;
+            background: var(--green);
+            color: #080a0c;
+            border: none;
+            border-radius: var(--r-sm);
+            font-size: 0.95rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            letter-spacing: -0.01em;
+            transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+            margin-top: 24px;
+        }
+        .btn-calc:hover {
+            background: #00d96e;
+            box-shadow: 0 4px 20px var(--green-glow);
+        }
+        .btn-calc:active { transform: scale(0.98); }
+        .btn-calc:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* ── ERROR ── */
+        .error-message {
+            display: none;
+            background: var(--red-dim);
+            border: 1px solid rgba(245,64,64,0.25);
+            border-radius: var(--r-sm);
+            padding: 10px 14px;
+            color: var(--red);
+            font-size: 0.85rem;
+            margin-bottom: 18px;
+        }
+        .error-message.show { display: block; }
+
+        /* ── RESULTS — opacity reveal, NOT display:none ── */
+        .results-section {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            pointer-events: none;
+        }
+        .results-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        /* ── VERDICT BANNER ── */
+        .verdict-banner {
+            border-radius: var(--r);
+            padding: 22px 26px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .verdict-banner.safe     { background: var(--green-dim); border: 1px solid rgba(0,240,122,0.18); }
+        .verdict-banner.borderline { background: var(--amber-dim); border: 1px solid rgba(245,166,35,0.18); }
+        .verdict-banner.unsafe   { background: var(--red-dim);   border: 1px solid rgba(245,64,64,0.18); }
+
+        .verdict-word {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+        }
+        .verdict-banner.safe .verdict-word     { color: var(--green); }
+        .verdict-banner.borderline .verdict-word { color: var(--amber); }
+        .verdict-banner.unsafe .verdict-word   { color: var(--red); }
+
+        .verdict-reason-text {
+            font-size: 0.875rem;
+            color: var(--text-2);
+            line-height: 1.55;
+        }
+
+        /* ── STATS GRID ── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
             padding: 20px;
         }
 
-        header {
-            text-align: center;
-            margin-bottom: 40px;
-        }
-
-        .title {
-            font-size: 2.5rem;
-            font-weight: 700;
+        .stat-label {
+            font-size: 0.68rem;
+            color: var(--text-3);
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
             margin-bottom: 8px;
-            color: #e6edf3;
         }
 
-        .tagline {
-            font-size: 1.1rem;
-            color: #8b949e;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-        }
-
-        @media (max-width: 768px) {
-            .container {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .panel {
-            background-color: #161b22;
-            border: 1px solid #30363d;
-            border-radius: 8px;
-            padding: 24px;
-        }
-
-        .panel-title {
-            font-size: 1.3rem;
-            font-weight: 600;
-            margin-bottom: 20px;
-            color: #e6edf3;
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        label {
-            display: block;
-            font-size: 0.9rem;
+        .stat-num {
+            font-family: 'Geist Mono', monospace;
+            font-size: 1.9rem;
             font-weight: 500;
-            margin-bottom: 8px;
-            color: #e6edf3;
+            line-height: 1;
+            color: var(--text);
+        }
+        .stat-num.safe-c     { color: var(--green); }
+        .stat-num.borderline-c { color: var(--amber); }
+        .stat-num.unsafe-c   { color: var(--red); }
+
+        /* ── DOSE BAR ── */
+        .dose-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            padding: 20px;
+            margin-bottom: 12px;
         }
 
-        select, input[type="text"], input[type="number"] {
-            width: 100%;
-            padding: 10px 12px;
-            background-color: #0d1117;
-            border: 1px solid #30363d;
-            border-radius: 4px;
-            color: #e6edf3;
-            font-size: 1rem;
-            font-family: inherit;
-        }
-
-        select:focus, input:focus {
-            outline: none;
-            border-color: #00ff88;
-            box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.1);
-        }
-
-        .slider-container {
-            position: relative;
-        }
-
-        input[type="range"] {
-            width: 100%;
-            height: 6px;
-            border-radius: 3px;
-            background: linear-gradient(to right, #30363d 0%, #30363d 100%);
-            outline: none;
-            -webkit-appearance: none;
-            appearance: none;
-        }
-
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: #00ff88;
-            cursor: pointer;
-            box-shadow: 0 2px 8px rgba(0, 255, 136, 0.3);
-        }
-
-        input[type="range"]::-moz-range-thumb {
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: #00ff88;
-            cursor: pointer;
-            border: none;
-            box-shadow: 0 2px 8px rgba(0, 255, 136, 0.3);
-        }
-
-        .slider-labels {
+        .dose-header {
             display: flex;
             justify-content: space-between;
-            font-size: 0.8rem;
-            color: #8b949e;
-            margin-top: 6px;
+            align-items: baseline;
+            margin-bottom: 14px;
         }
 
-        .slider-live {
-            display: inline-block;
-            background-color: #0d1117;
-            border: 1px solid #30363d;
-            border-radius: 4px;
-            padding: 4px 8px;
-            font-size: 0.85rem;
-            color: #00ff88;
-            margin-top: 8px;
-        }
-
-        .slider-value {
-            display: inline-block;
-            margin-left: 8px;
-            font-weight: 600;
-        }
-
-        button {
-            width: 100%;
-            padding: 12px 16px;
-            background-color: #00ff88;
-            color: #0d1117;
-            border: none;
-            border-radius: 4px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            margin-top: 10px;
-        }
-
-        button:hover {
-            background-color: #00dd66;
-            box-shadow: 0 4px 12px rgba(0, 255, 136, 0.3);
-        }
-
-        button:active {
-            transform: scale(0.98);
-        }
-
-        .results-panel {
-            display: none;
-        }
-
-        .results-panel.visible {
-            display: block;
-        }
-
-        .verdict-badge {
-            font-size: 1.8rem;
-            font-weight: 700;
-            padding: 16px 20px;
-            border-radius: 6px;
-            text-align: center;
-            margin-bottom: 20px;
-            animation: pulse-safe 2s infinite;
-        }
-
-        .verdict-badge.safe {
-            background-color: rgba(0, 255, 136, 0.15);
-            color: #00ff88;
-            border: 2px solid #00ff88;
-        }
-
-        .verdict-badge.borderline {
-            background-color: rgba(255, 170, 0, 0.15);
-            color: #ffaa00;
-            border: 2px solid #ffaa00;
-            animation: pulse-borderline 2s infinite;
-        }
-
-        .verdict-badge.unsafe {
-            background-color: rgba(255, 68, 68, 0.15);
-            color: #ff4444;
-            border: 2px solid #ff4444;
-            animation: pulse-unsafe 1.5s infinite;
-        }
-
-        @keyframes pulse-safe {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.7; }
-        }
-
-        @keyframes pulse-borderline {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.6; }
-        }
-
-        @keyframes pulse-unsafe {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
-
-        .stat-box {
-            background-color: #0d1117;
-            border: 1px solid #30363d;
-            border-radius: 6px;
-            padding: 16px;
-            margin-bottom: 16px;
-        }
-
-        .stat-label {
-            font-size: 0.85rem;
-            color: #8b949e;
+        .dose-title {
+            font-size: 0.68rem;
+            color: var(--text-3);
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 4px;
+            letter-spacing: 0.09em;
         }
 
-        .stat-value {
-            font-size: 2rem;
-            font-weight: 700;
-            color: #00ff88;
+        .dose-pct-num {
+            font-family: 'Geist Mono', monospace;
+            font-size: 1.35rem;
+            font-weight: 500;
+            color: var(--text);
         }
 
-        .stat-value.high {
-            color: #ffaa00;
-        }
-
-        .stat-value.critical {
-            color: #ff4444;
-        }
-
-        .dose-meter {
-            background-color: #0d1117;
+        .dose-track {
+            height: 8px;
+            background: var(--surface-2);
             border-radius: 4px;
-            height: 24px;
             overflow: hidden;
-            border: 1px solid #30363d;
-            margin-top: 8px;
         }
 
         .dose-fill {
             height: 100%;
-            background: linear-gradient(90deg, #00ff88 0%, #ffaa00 50%, #ff4444 100%);
+            background: linear-gradient(90deg, var(--green) 0%, var(--amber) 55%, var(--red) 100%);
             width: 0%;
-            transition: width 0.5s ease;
+            border-radius: 4px;
+            transition: width 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .dose-scale {
             display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            padding-right: 8px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: #0d1117;
+            justify-content: space-between;
+            margin-top: 7px;
+        }
+        .dsl {
+            font-family: 'Geist Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--text-3);
         }
 
-        .verdict-reason {
-            background-color: #0d1117;
-            border: 1px solid #30363d;
-            border-radius: 6px;
-            padding: 12px;
-            margin-bottom: 16px;
-            font-size: 0.9rem;
-            color: #8b949e;
-            line-height: 1.5;
+        /* ── RECS ── */
+        .recs-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            padding: 20px;
+            margin-bottom: 12px;
         }
 
-        .recommendations {
-            background-color: #0d1117;
-            border: 1px solid #30363d;
-            border-radius: 6px;
-            padding: 16px;
-            margin-bottom: 16px;
+        .recs-title {
+            font-size: 0.68rem;
+            color: var(--text-3);
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            margin-bottom: 14px;
         }
 
-        .recommendations-title {
-            font-weight: 600;
-            color: #e6edf3;
-            margin-bottom: 8px;
-            font-size: 0.9rem;
-        }
+        #recommendationsList { list-style: none; }
 
-        .recommendations ul {
-            list-style: none;
-            padding-left: 0;
-        }
-
-        .recommendations li {
-            padding: 6px 0;
-            padding-left: 20px;
+        #recommendationsList li {
+            padding: 9px 0 9px 18px;
             position: relative;
-            font-size: 0.85rem;
-            color: #8b949e;
+            font-size: 0.875rem;
+            color: var(--text-2);
+            line-height: 1.5;
+            border-bottom: 1px solid var(--border);
         }
-
-        .recommendations li:before {
-            content: "→";
+        #recommendationsList li:last-child { border-bottom: none; padding-bottom: 0; }
+        #recommendationsList li:first-child { padding-top: 0; }
+        #recommendationsList li::before {
+            content: '';
             position: absolute;
             left: 0;
-            color: #00ff88;
-            font-weight: 600;
+            top: calc(0.875rem * 0.75);
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--green);
         }
 
-        .safe-volume-box {
-            background: linear-gradient(135deg, rgba(0, 255, 136, 0.1) 0%, rgba(0, 255, 136, 0.05) 100%);
-            border: 1px solid rgba(0, 255, 136, 0.3);
-            border-radius: 6px;
-            padding: 14px;
-            text-align: center;
+        /* ── SAFE VOLUME ── */
+        .safe-vol-card {
+            background: var(--green-dim);
+            border: 1px solid rgba(0,240,122,0.14);
+            border-radius: var(--r);
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 12px;
         }
 
-        .safe-volume-label {
-            font-size: 0.8rem;
-            color: #8b949e;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 4px;
-        }
-
-        .safe-volume-value {
-            font-size: 1.8rem;
-            font-weight: 700;
-            color: #00ff88;
-        }
-
-        .reference-table {
-            margin-top: 40px;
-            border: 1px solid #30363d;
-            border-radius: 8px;
-            overflow: hidden;
-        }
-
-        .reference-table table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .reference-table th {
-            background-color: #161b22;
-            border-bottom: 1px solid #30363d;
-            padding: 12px;
-            text-align: left;
-            font-weight: 600;
-            color: #e6edf3;
-            font-size: 0.85rem;
-        }
-
-        .reference-table td {
-            padding: 10px 12px;
-            border-bottom: 1px solid #30363d;
-            font-size: 0.85rem;
-            color: #8b949e;
-        }
-
-        .reference-table tr:last-child td {
-            border-bottom: none;
-        }
-
-        .reference-table .db-value {
-            color: #00ff88;
-            font-weight: 600;
-        }
-
-        .loading {
-            opacity: 0.6;
-            pointer-events: none;
-        }
-
-        button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-
-        .error-message {
-            background-color: rgba(255, 68, 68, 0.15);
-            border: 1px solid #ff4444;
-            border-radius: 6px;
-            padding: 12px;
-            color: #ff4444;
-            margin-bottom: 16px;
-            display: none;
-        }
-
-        .error-message.show {
+        .svc-left strong {
             display: block;
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            color: var(--text-3);
+            font-weight: 400;
+            margin-bottom: 5px;
+        }
+
+        .svc-left p {
+            font-size: 0.85rem;
+            color: var(--text-2);
+            line-height: 1.4;
+        }
+
+        .svc-num {
+            font-family: 'Geist Mono', monospace;
+            font-size: 2.4rem;
+            font-weight: 500;
+            color: var(--green);
+            white-space: nowrap;
+        }
+
+        /* ── REFERENCE ── */
+        .ref-section {
+            margin-top: 40px;
+            padding-top: 32px;
+            border-top: 1px solid var(--border);
+        }
+
+        .ref-title {
+            font-size: 0.68rem;
+            color: var(--text-3);
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            margin-bottom: 14px;
+        }
+
+        .ref-row {
+            display: grid;
+            grid-template-columns: 72px 80px 90px 1fr;
+            gap: 8px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.8rem;
+            align-items: center;
+        }
+        .ref-row:last-child { border-bottom: none; }
+
+        .ref-h { font-size: 0.65rem; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.07em; }
+        .ref-org { color: var(--text); font-weight: 500; }
+        .ref-db  { font-family: 'Geist Mono', monospace; color: var(--green); font-weight: 500; }
+        .ref-dur, .ref-note { color: var(--text-2); }
+
+        /* ── FOOTER ── */
+        footer {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 20px 24px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            font-size: 0.72rem;
+            color: var(--text-3);
+            line-height: 1.6;
+        }
+
+        /* ── MOBILE ── */
+        @media (max-width: 640px) {
+            .top-nav  { padding: 16px; }
+            main      { padding: 0 16px 60px; }
+            .hero     { padding: 36px 0 28px; }
+            .card     { padding: 20px; }
+            .grid-2   { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .verdict-banner { flex-direction: column; align-items: flex-start; gap: 10px; }
+            .safe-vol-card { flex-direction: column; align-items: flex-start; gap: 8px; }
         }
     </style>
 </head>
 <body>
-    <header>
-        <div class="title">🎧 Noise Budget</div>
-        <div class="tagline">Know before your ears pay the price</div>
-    </header>
 
-    <div class="container">
-        <!-- LEFT PANEL: INPUTS -->
-        <div class="panel">
-            <div class="panel-title">Your Setup</div>
+<nav class="top-nav">
+    <div class="wordmark">Noise<span>Budget</span></div>
+    <div class="nav-tag">Hearing Safety</div>
+</nav>
 
-            <div class="error-message" id="errorMessage"></div>
+<main>
+    <div class="hero">
+        <div class="hero-eyebrow">WHO / NIOSH / OSHA</div>
+        <h1 class="hero-title">How long can you<br>safely listen today?</h1>
+        <p class="hero-sub">Enter your headphones and environment. Get your exact hearing risk and safe exposure limit in seconds.</p>
+    </div>
 
-            <div class="form-group">
-                <label for="headphoneSelect">Headphone Model</label>
-                <select id="headphoneSelect">
-                    <option value="">Loading...</option>
-                </select>
-            </div>
+    <!-- INPUT CARD -->
+    <div class="card">
+        <div class="card-label">Your Setup</div>
 
-            <div id="customAncSection" style="display: none;">
-                <div class="form-group">
+        <div class="error-message" id="errorMessage"></div>
+
+        <div class="form-row">
+            <label for="headphoneSelect">Headphone Model</label>
+            <select id="headphoneSelect"><option value="">Loading...</option></select>
+        </div>
+
+        <div id="customAncSection">
+            <div class="grid-2">
+                <div class="form-row">
                     <label for="ancDb">ANC Reduction (dB)</label>
-                    <div class="slider-container">
-                        <input type="range" id="ancDb" min="0" max="40" value="0">
-                        <div class="slider-labels">
-                            <span>0 dB</span>
-                            <span>40 dB</span>
-                        </div>
+                    <input type="range" id="ancDb" min="0" max="40" value="0">
+                    <div class="slider-footer">
+                        <span class="sh">0 dB</span>
+                        <span class="sh">40 dB</span>
                     </div>
                 </div>
-
-                <div class="form-group">
+                <div class="form-row">
                     <label for="maxVolumeDb">Max Volume (dB SPL)</label>
                     <input type="number" id="maxVolumeDb" value="103" min="90" max="110" step="1">
                 </div>
             </div>
-
-            <div class="form-group">
-                <label for="roomDb">Room Noise Level</label>
-                <div class="slider-container">
-                    <input type="range" id="roomDb" min="40" max="100" value="60">
-                    <div class="slider-labels">
-                        <span>40 dB (Library)</span>
-                        <span>100 dB (Concert)</span>
-                    </div>
-                    <div class="slider-live">
-                        <span id="roomDbLabel">Library (40 dB)</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label for="volumePct">Listening Volume</label>
-                <div class="slider-container">
-                    <input type="range" id="volumePct" min="0" max="100" value="50">
-                    <div class="slider-labels">
-                        <span>0%</span>
-                        <span>100%</span>
-                    </div>
-                    <div class="slider-live">
-                        <span id="volumePctLabel">50%</span>
-                        <span class="slider-value" id="volumeDbDisplay">— dB</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label for="hoursPerDay">Hours Per Day</label>
-                <input type="number" id="hoursPerDay" value="8" min="0.5" max="24" step="0.5">
-            </div>
-
-            <button id="calculateBtn">Calculate</button>
         </div>
 
-        <!-- RIGHT PANEL: RESULTS -->
-        <div class="panel results-panel" id="resultsPanel">
-            <div class="panel-title">Your Hearing Risk</div>
-
-            <div class="verdict-badge" id="verdictBadge">SAFE</div>
-
-            <div class="stat-box">
-                <div class="stat-label">Effective Sound Level</div>
-                <div class="stat-value" id="effectiveDb">85 dB</div>
-            </div>
-
-            <div class="stat-box">
-                <div class="stat-label">Safe Daily Exposure</div>
-                <div class="stat-value" id="safeHours">8h 0m</div>
-            </div>
-
-            <div class="stat-box">
-                <div class="stat-label">Daily Dose Usage</div>
-                <div class="dose-meter">
-                    <div class="dose-fill" id="doseFill" style="width: 50%;">
-                        <span id="dosePercentText">50%</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="verdict-reason" id="verdictReason">
-                At 85 dB you get unlimited safe exposure.
-            </div>
-
-            <div class="recommendations">
-                <div class="recommendations-title">Recommendations</div>
-                <ul id="recommendationsList">
-                    <li>Stay safe at current settings</li>
-                </ul>
-            </div>
-
-            <div class="safe-volume-box">
-                <div class="safe-volume-label">Safe Volume (8 hrs)</div>
-                <div class="safe-volume-value" id="safeVolume">85%</div>
+        <div class="form-row">
+            <label for="roomDb">
+                Room Noise
+                <span class="lv" id="roomDbLabel">Office (60 dB)</span>
+            </label>
+            <input type="range" id="roomDb" min="40" max="100" value="60">
+            <div class="slider-footer">
+                <span class="sh">Library (40)</span>
+                <span class="sh">Concert (100)</span>
             </div>
         </div>
+
+        <div class="form-row">
+            <label for="volumePct">
+                Listening Volume
+                <span class="lv"><span id="volumePctLabel">50%</span>&nbsp;<span id="volumeDbDisplay">— dB</span></span>
+            </label>
+            <input type="range" id="volumePct" min="0" max="100" value="50">
+            <div class="slider-footer">
+                <span class="sh">0%</span>
+                <span class="sh">100%</span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <label for="hoursPerDay">Hours Per Day</label>
+            <input type="number" id="hoursPerDay" value="8" min="0.5" max="24" step="0.5">
+        </div>
+
+        <button class="btn-calc" id="calculateBtn">Calculate Risk</button>
     </div>
 
-    <div class="reference-table">
-        <table>
-            <thead>
-                <tr>
-                    <th>Standard</th>
-                    <th>Limit</th>
-                    <th>Duration</th>
-                    <th>Purpose</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>WHO</td>
-                    <td class="db-value">85 dB</td>
-                    <td>8 hours</td>
-                    <td>Safe daily exposure</td>
-                </tr>
-                <tr>
-                    <td>NIOSH</td>
-                    <td class="db-value">85 dB</td>
-                    <td>8 hours</td>
-                    <td>Recommended exposure</td>
-                </tr>
-                <tr>
-                    <td>OSHA</td>
-                    <td class="db-value">90 dB</td>
-                    <td>8 hours</td>
-                    <td>Legal limit (USA)</td>
-                </tr>
-            </tbody>
-        </table>
+    <!-- RESULTS — revealed via .visible class, never display:none -->
+    <div class="results-section" id="resultsPanel">
+
+        <div class="verdict-banner safe" id="verdictBadge">
+            <div class="verdict-word" id="verdictWord">SAFE</div>
+            <div class="verdict-reason-text" id="verdictReason">At 85 dB you get unlimited safe exposure.</div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Sound Level</div>
+                <div class="stat-num" id="effectiveDb">85 dB</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Safe Daily Limit</div>
+                <div class="stat-num" id="safeHours">8h 0m</div>
+            </div>
+        </div>
+
+        <div class="dose-card">
+            <div class="dose-header">
+                <div class="dose-title">Daily Hearing Dose</div>
+                <div class="dose-pct-num"><span id="dosePercentText">0</span>%</div>
+            </div>
+            <div class="dose-track">
+                <div class="dose-fill" id="doseFill"></div>
+            </div>
+            <div class="dose-scale">
+                <span class="dsl">0%</span>
+                <span class="dsl">100% limit</span>
+                <span class="dsl">400%</span>
+            </div>
+        </div>
+
+        <div class="recs-card">
+            <div class="recs-title">Recommendations</div>
+            <ul id="recommendationsList">
+                <li>Stay safe at current settings</li>
+            </ul>
+        </div>
+
+        <div class="safe-vol-card">
+            <div class="svc-left">
+                <strong>Safe Volume for 8 hrs</strong>
+                <p>Lower to this level to stay within daily limits</p>
+            </div>
+            <div class="svc-num" id="safeVolume">—%</div>
+        </div>
+
     </div>
 
-    <script>
-        const roomDbLabels = {
-            40: "Library (40 dB)",
-            50: "Quiet office (50 dB)",
-            60: "Office (60 dB)",
-            70: "Café (70 dB)",
-            80: "Street (80 dB)",
-            90: "Heavy traffic (90 dB)",
-            100: "Concert (100 dB)"
-        };
+    <!-- REFERENCE -->
+    <div class="ref-section">
+        <div class="ref-title">Exposure Standards</div>
+        <div class="ref-row">
+            <span class="ref-h">Standard</span>
+            <span class="ref-h">Limit</span>
+            <span class="ref-h">Duration</span>
+            <span class="ref-h">Purpose</span>
+        </div>
+        <div class="ref-row">
+            <span class="ref-org">WHO</span>
+            <span class="ref-db">85 dB</span>
+            <span class="ref-dur">8 hours</span>
+            <span class="ref-note">Safe daily exposure</span>
+        </div>
+        <div class="ref-row">
+            <span class="ref-org">NIOSH</span>
+            <span class="ref-db">85 dB</span>
+            <span class="ref-dur">8 hours</span>
+            <span class="ref-note">Recommended limit</span>
+        </div>
+        <div class="ref-row">
+            <span class="ref-org">OSHA</span>
+            <span class="ref-db">90 dB</span>
+            <span class="ref-dur">8 hours</span>
+            <span class="ref-note">Legal limit (USA)</span>
+        </div>
+    </div>
+</main>
 
-        async function loadPresets() {
-            try {
-                const response = await fetch('/api/presets');
-                const presets = await response.json();
+<footer>
+    Noise Budget uses WHO/NIOSH 85 dB standard with 3 dB exchange rate. Not a medical device.
+</footer>
 
-                const select = document.getElementById('headphoneSelect');
-                select.innerHTML = '';
+<script>
+    const roomDbLabels = {
+        40: "Library (40 dB)",
+        50: "Quiet office (50 dB)",
+        60: "Office (60 dB)",
+        70: "Café (70 dB)",
+        80: "Street (80 dB)",
+        90: "Heavy traffic (90 dB)",
+        100: "Concert (100 dB)"
+    };
 
-                presets.forEach(preset => {
-                    const option = document.createElement('option');
-                    option.value = preset.name;
-                    option.textContent = preset.name;
-                    select.appendChild(option);
-                });
-
-                select.value = 'Generic/Unknown';
-            } catch (error) {
-                showError('Failed to load headphone presets');
-            }
-        }
-
-        document.getElementById('headphoneSelect').addEventListener('change', function() {
-            const customSection = document.getElementById('customAncSection');
-            if (this.value === '') {
-                customSection.style.display = 'block';
-            } else {
-                customSection.style.display = 'none';
-            }
-        });
-
-        document.getElementById('roomDb').addEventListener('input', function() {
-            const value = parseInt(this.value);
-            const nearestLabel = Object.keys(roomDbLabels)
-                .reduce((prev, curr) => Math.abs(curr - value) < Math.abs(prev - value) ? curr : prev);
-            document.getElementById('roomDbLabel').textContent = roomDbLabels[nearestLabel];
-        });
-
-        document.getElementById('volumePct').addEventListener('input', function() {
-            const pct = this.value;
-            document.getElementById('volumePctLabel').textContent = pct + '%';
-            updateVolumeDb();
-        });
-
-        function updateVolumeDb() {
-            const maxVolumeDb = parseFloat(document.getElementById('maxVolumeDb').value) || 103;
-            const volumePct = parseFloat(document.getElementById('volumePct').value);
-            const listeningDb = maxVolumeDb * (volumePct / 100);
-            document.getElementById('volumeDbDisplay').textContent = listeningDb.toFixed(1) + ' dB';
-        }
-
-        document.getElementById('maxVolumeDb').addEventListener('change', updateVolumeDb);
-
-        document.getElementById('calculateBtn').addEventListener('click', async function() {
-            const errorMessage = document.getElementById('errorMessage');
-            errorMessage.classList.remove('show');
-
-            try {
-                const headphoneModel = document.getElementById('headphoneSelect').value || 'Generic/Unknown';
-                const ancDb = parseFloat(document.getElementById('ancDb').value) || 0;
-                const roomDb = parseFloat(document.getElementById('roomDb').value);
-                const volumePct = parseFloat(document.getElementById('volumePct').value);
-                const hoursPerDay = parseFloat(document.getElementById('hoursPerDay').value);
-
-                const payload = {
-                    anc_db: ancDb,
-                    room_db: roomDb,
-                    volume_pct: volumePct,
-                    headphone_model: headphoneModel,
-                    hours_per_day: hoursPerDay
-                };
-
-                const response = await fetch('/api/calculate', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-
-                if (!response.ok) throw new Error('Calculation failed');
-
-                const result = await response.json();
-                displayResults(result);
-                document.getElementById('resultsPanel').classList.add('visible');
-            } catch (error) {
-                showError('Error during calculation: ' + error.message);
-            }
-        });
-
-        function displayResults(result) {
-            document.getElementById('effectiveDb').textContent = result.effective_db + ' dB';
-            document.getElementById('safeHours').textContent = result.safe_hours_display;
-            document.getElementById('verdictReason').textContent = result.verdict_reason;
-            document.getElementById('safeVolume').textContent = result.volume_to_be_safe.toFixed(0) + '%';
-
-            const verdict = result.verdict.toLowerCase();
-            const badge = document.getElementById('verdictBadge');
-            badge.textContent = result.verdict;
-            badge.className = 'verdict-badge ' + verdict;
-
-            const dosePercent = Math.min(result.daily_dose_pct, 400);
-            document.getElementById('doseFill').style.width = (dosePercent / 4) + '%';
-            document.getElementById('dosePercentText').textContent = result.daily_dose_pct + '%';
-
-            const recommendationsList = document.getElementById('recommendationsList');
-            recommendationsList.innerHTML = '';
-            result.recommendations.forEach(rec => {
-                const li = document.createElement('li');
-                li.textContent = rec;
-                recommendationsList.appendChild(li);
+    async function loadPresets() {
+        try {
+            const response = await fetch('/api/presets');
+            const presets = await response.json();
+            const select = document.getElementById('headphoneSelect');
+            select.innerHTML = '';
+            window._presetMap = {};
+            presets.forEach(preset => {
+                const option = document.createElement('option');
+                option.value = preset.name;
+                option.textContent = preset.name;
+                select.appendChild(option);
+                window._presetMap[preset.name] = preset;
             });
+            select.value = 'Generic/Unknown';
+            updateVolumeDb();
+        } catch (error) {
+            showError('Failed to load headphone presets');
         }
+    }
 
-        function showError(message) {
-            const errorMessage = document.getElementById('errorMessage');
-            errorMessage.textContent = message;
-            errorMessage.classList.add('show');
-        }
-
-        // Initialize
-        loadPresets();
+    document.getElementById('headphoneSelect').addEventListener('change', function() {
+        document.getElementById('customAncSection').style.display = this.value === '' ? 'block' : 'none';
         updateVolumeDb();
-    </script>
+    });
+
+    document.getElementById('roomDb').addEventListener('input', function() {
+        const value = parseInt(this.value);
+        const nearestLabel = Object.keys(roomDbLabels)
+            .reduce((prev, curr) => Math.abs(curr - value) < Math.abs(prev - value) ? curr : prev);
+        document.getElementById('roomDbLabel').textContent = roomDbLabels[nearestLabel];
+    });
+
+    document.getElementById('volumePct').addEventListener('input', function() {
+        document.getElementById('volumePctLabel').textContent = this.value + '%';
+        updateVolumeDb();
+    });
+
+    function updateVolumeDb() {
+        const selected = document.getElementById('headphoneSelect').value;
+        const preset = (window._presetMap || {})[selected];
+        const maxVolumeDb = preset ? preset.max_volume_db : (parseFloat(document.getElementById('maxVolumeDb').value) || 103);
+        const volumePct = parseFloat(document.getElementById('volumePct').value);
+        const listeningDb = maxVolumeDb * (volumePct / 100);
+        document.getElementById('volumeDbDisplay').textContent = listeningDb.toFixed(1) + ' dB';
+        document.getElementById('volumePctLabel').textContent = volumePct + '%';
+    }
+
+    document.getElementById('maxVolumeDb').addEventListener('change', updateVolumeDb);
+
+    document.getElementById('calculateBtn').addEventListener('click', async function() {
+        document.getElementById('errorMessage').classList.remove('show');
+        this.disabled = true;
+        this.textContent = 'Calculating...';
+
+        try {
+            const headphoneModel = document.getElementById('headphoneSelect').value || 'Generic/Unknown';
+            const preset = (window._presetMap || {})[headphoneModel];
+            const ancDb = preset ? preset.anc_db : (parseFloat(document.getElementById('ancDb').value) || 0);
+            const maxVolumeDb = preset ? preset.max_volume_db : (parseFloat(document.getElementById('maxVolumeDb').value) || 103);
+            const roomDb = parseFloat(document.getElementById('roomDb').value);
+            const volumePct = parseFloat(document.getElementById('volumePct').value);
+            const hoursPerDay = parseFloat(document.getElementById('hoursPerDay').value);
+
+            const payload = {
+                anc_db: ancDb,
+                room_db: roomDb,
+                volume_pct: volumePct,
+                headphone_model: headphoneModel,
+                hours_per_day: hoursPerDay,
+                max_volume_db: maxVolumeDb
+            };
+
+            const response = await fetch('/api/calculate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) throw new Error('Calculation failed');
+
+            const result = await response.json();
+            displayResults(result);
+
+            const panel = document.getElementById('resultsPanel');
+            panel.classList.add('visible');
+            setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+        } catch (error) {
+            showError('Error: ' + error.message);
+        } finally {
+            this.disabled = false;
+            this.textContent = 'Calculate Risk';
+        }
+    });
+
+    function displayResults(result) {
+        document.getElementById('effectiveDb').textContent = result.effective_db + ' dB';
+        document.getElementById('safeHours').textContent = result.safe_hours_display;
+        document.getElementById('verdictReason').textContent = result.verdict_reason;
+        document.getElementById('safeVolume').textContent = result.volume_to_be_safe.toFixed(0) + '%';
+
+        const verdict = result.verdict.toLowerCase();
+
+        const banner = document.getElementById('verdictBadge');
+        banner.className = 'verdict-banner ' + verdict;
+        document.getElementById('verdictWord').textContent = result.verdict;
+
+        const effEl = document.getElementById('effectiveDb');
+        effEl.className = 'stat-num ' + verdict + '-c';
+
+        const dosePercent = Math.min(result.daily_dose_pct, 400);
+        document.getElementById('doseFill').style.width = (dosePercent / 4) + '%';
+        document.getElementById('dosePercentText').textContent = result.daily_dose_pct;
+
+        const list = document.getElementById('recommendationsList');
+        list.innerHTML = '';
+        result.recommendations.forEach(rec => {
+            const li = document.createElement('li');
+            li.textContent = rec;
+            list.appendChild(li);
+        });
+    }
+
+    function showError(message) {
+        const el = document.getElementById('errorMessage');
+        el.textContent = message;
+        el.classList.add('show');
+    }
+
+    loadPresets();
+</script>
 </body>
 </html>
